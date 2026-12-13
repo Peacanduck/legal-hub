@@ -8,8 +8,9 @@ const entry = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 
 // Vercel serves a real file before it applies any rewrite, and `/` is the
 // file index.html. Shipping the hub's page as hub.html instead leaves `/`
-// to vercel.json, which serves diggle.html on diggle.pydigital.xyz and
-// hub.html everywhere else. Build only: the dev server keeps index.html.
+// to vercel.json, which serves diggle.html on diggle.pydigital.xyz,
+// parity.html on parity.pydigital.xyz and hub.html everywhere else. Build
+// only: the dev server keeps index.html.
 const hubEntryAsHubHtml = (): Plugin => ({
   name: 'hub-entry-as-hub-html',
   apply: 'build',
@@ -32,6 +33,7 @@ export default defineConfig({
         main: entry('./index.html'),
         diggle: entry('./diggle.html'),
         vorta: entry('./vorta.html'),
+        parity: entry('./parity.html'),
       },
     },
   },
