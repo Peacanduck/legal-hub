@@ -138,9 +138,9 @@ export const PyDigitalPage = () => {
               </p>
               <h2 className="pd-h2">Built here, running live.</h2>
               <p className="pd-body">
-                Two games out now, a lending protocol live on Solana devnet, and an app that spots scams. The game
-                windows are live, built from each game&rsquo;s own rules and art. The other two are illustrations of how
-                the product works.
+                Two games out now, a lending protocol live on Solana devnet, an app that prices tokenized stocks per
+                share, and one that spots scams. The game windows are live, built from each game&rsquo;s own rules and
+                art. Solignition&rsquo;s and LegitAi&rsquo;s are illustrations of how the product works.
               </p>
             </header>
             <div className="pd-works">
@@ -217,7 +217,7 @@ export const PyDigitalPage = () => {
               <h2 className="pd-h2">Every policy, in plain sight.</h2>
               <p className="pd-body">
                 The privacy policy, terms, license and copyright notice for each of our apps, in one place and written
-                to be read.
+                to be read. Parity&rsquo;s privacy policy and terms live with the app, on its own site.
               </p>
             </header>
             <div className="pd-legal pd-reveal">
@@ -244,17 +244,27 @@ export const PyDigitalPage = () => {
                           <small>{app.developerName}</small>
                         </span>
                       </th>
-                      {DOCS.map((d) => (
-                        <td key={d.type}>
-                          <SmartLink className="pd-doc" to={docHref(app.id, d.type)}>
-                            {d.label}
-                            <span className="pd-sr">, {shortName(app.name)}</span>
-                            <span className="pd-doc-arrow" aria-hidden="true">
-                              &rarr;
+                      {DOCS.map((d) => {
+                        const href = docHref(app.id, d.type);
+                        return href ? (
+                          <td key={d.type}>
+                            <SmartLink className="pd-doc" to={href}>
+                              {d.label}
+                              <span className="pd-sr">, {shortName(app.name)}</span>
+                              <span className="pd-doc-arrow" aria-hidden="true">
+                                &rarr;
+                              </span>
+                            </SmartLink>
+                          </td>
+                        ) : (
+                          <td key={d.type} className="pd-doc-none">
+                            <span aria-hidden="true">&mdash;</span>
+                            <span className="pd-sr">
+                              No {d.label.toLowerCase()} document for {shortName(app.name)}
                             </span>
-                          </SmartLink>
-                        </td>
-                      ))}
+                          </td>
+                        );
+                      })}
                       <td className="pd-legal-date">
                         <span className="pd-legal-date-label">Updated </span>
                         {app.lastUpdated}

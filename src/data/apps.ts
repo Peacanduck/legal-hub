@@ -13,6 +13,10 @@ export interface AppData {
     discord?: string;
     x?: string;
   };
+  // Legal documents the app hosts on its own site. An app with these gets
+  // none of the hub's: its document links lead here, and a type missing
+  // from the list is one the app doesn't publish.
+  externalDocs?: Partial<Record<'privacy' | 'terms' | 'license' | 'copyright', string>>;
   developerName: string;
   contactEmail: string;
   lastUpdated: string;
@@ -95,6 +99,35 @@ export const apps: AppData[] = [
     contactEmail: 'fu.developer@gmail.com',
     // Keep in step with EFFECTIVE_DATE in src/policies/VortaPolicies.tsx.
     lastUpdated: 'September 4, 2026'
+  },
+  {
+    id: 'parity',
+    name: 'Parity',
+    type: 'app',
+    tagline: 'The real price per share, across every issuer.',
+    // /parity renders its own page (src/parity/); these fields feed the
+    // Py Digital home card and its legal table. Every claim is one the
+    // Parity repo's README makes (github.com/Peacanduck/parity).
+    description: 'The same stock is sold on Solana by several issuers, and one token isn\'t always one share. Parity gets a live quote from every issuer, divides by the shares each token really holds on-chain, and shows the real price per share.',
+    features: [
+      'Every issuer priced per real share, the lowest marked',
+      'Practice mode: your wallet signs a receipt and no money moves',
+      'Built for the Seeker: Seeker Connect, .skr names and SKR'
+    ],
+    link: 'https://github.com/Peacanduck/parity/releases/latest',
+    logo: '/parity-icon.png',
+    favicon: '/parity-icon.png',
+    // The Parity API serves the app's own privacy policy and terms.
+    externalDocs: {
+      privacy: 'https://parityapp.pydigital.xyz/privacy',
+      terms: 'https://parityapp.pydigital.xyz/terms'
+    },
+    developerName: 'Py Digital',
+    // The studio's address. Parity's own pages send questions to its
+    // GitHub issues.
+    contactEmail: 'fu.developer@gmail.com',
+    // Keep in step with "Last updated" on the privacy and terms pages.
+    lastUpdated: 'December 12, 2026'
   }
 ];
 

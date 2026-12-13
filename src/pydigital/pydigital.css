@@ -868,6 +868,7 @@ a.pd-chip:hover { border-color: color-mix(in srgb, var(--pd-accent) 70%, transpa
 .pd-doc-arrow { opacity: 0.5; transition: transform 0.25s var(--pd-ease), opacity 0.2s ease; }
 .pd-doc:hover { border-color: rgba(255, 106, 43, 0.6); background: rgba(255, 106, 43, 0.08); color: var(--pd-ink); }
 .pd-doc:hover .pd-doc-arrow { opacity: 1; transform: translateX(2px); }
+.pd-doc-none { color: var(--pd-ink-3); }
 .pd-legal-date { font-family: var(--pd-mono); font-size: 0.75rem; letter-spacing: 0.02em; color: var(--pd-ink-3); white-space: nowrap; }
 .pd-legal-date-label { display: none; }
 
@@ -878,6 +879,7 @@ a.pd-chip:hover { border-color: color-mix(in srgb, var(--pd-accent) 70%, transpa
   .pd-legal-table th[scope='row'] { display: flex; flex: 1 1 100%; margin-bottom: 0.5rem; padding: 0; }
   .pd-legal-table td { flex: 1 1 calc(50% - 0.25rem); padding: 0; }
   .pd-legal-table .pd-doc { width: 100%; justify-content: space-between; }
+  .pd-legal-table td.pd-doc-none { display: none; }
   .pd-legal-table .pd-legal-date { flex: 1 1 100%; margin-top: 0.5rem; }
   .pd-legal-date-label { display: inline; }
 }

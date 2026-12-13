@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import ScrollToTop from './components/ScrollToTop';
 import { AppHome } from './pages/AppHome';
 import { LegalDoc } from './pages/LegalDoc';
 import { DIGGLE_ORIGIN, ON_DIGGLE_HOST, ON_HUB_HOST } from './diggle/site';
+import { ON_PARITY_HOST, PARITY_DOCS, type ParityDoc } from './parity/site';
 
 // Diggle has its own full-bleed pages: the landing page with the on-chain
 // mint, and its legal documents in the same theme. Both are lazy, and only
@@ -28,10 +29,19 @@ const VortaLegalPage = lazy(() =>
 // them, load only on /. Diggle's and Vorta's entries never fetch any of it.
 const PyDigitalPage = lazy(() => import('./pydigital/PyDigitalPage').then((m) => ({ default: m.PyDigitalPage })));
 
+// Parity's landing page is full-bleed and lazy too: its font and stylesheet
+// load only on its own pages. It has no legal pages here; its privacy policy
+// and terms live with the app (src/parity/site.ts).
+const ParityPage = lazy(() => import('./parity/ParityPage').then((m) => ({ default: m.ParityPage })));
+
 const DIGGLE_LEGAL_TYPES = ['privacy', 'terms', 'license', 'copyright'] as const;
 type DiggleLegalType = (typeof DIGGLE_LEGAL_TYPES)[number];
 
 const VORTA_LEGAL_TYPES = ['privacy', 'terms', 'license', 'copyright'] as const;
+
+/** The document paths the hub answers for every app (/:appId/privacy etc.). */
+const PARITY_PATHS = ['privacy', 'terms', 'license', 'copyright'] as const;
+const isParityDoc = (path: string): path is ParityDoc => Object.hasOwn(PARITY_DOCS, path);
 
 const diggleFallback = <div style={{ minHeight: '100vh', background: '#0b0b14' }} />;
 
@@ -49,6 +59,14 @@ const vortaPage = (
   </Suspense>
 );
 
+const parityFallback = <div style={{ minHeight: '100vh', background: '#0c131f' }} />;
+
+const parityPage = (
+  <Suspense fallback={parityFallback}>
+    <ParityPage />
+  </Suspense>
+);
+
 const pydigitalPage = (
   <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0b0908' }} />}>
     <PyDigitalPage />
@@ -62,12 +80,28 @@ const diggleLegalPage = (type: DiggleLegalType) => (
 );
 
 /** A full-page move to another origin, for in-app links that lead there. */
-const LeaveFor = ({ url }: { url: string }) => {
+const LeaveFor = ({ url, fallback = diggleFallback }: { url: string; fallback?: ReactNode }) => {
   useEffect(() => {
     window.location.replace(url);
   }, [url]);
-  return diggleFallback;
+  return fallback;
 };
+
+/** A Parity document path: privacy and terms hand off to the app's own
+ *  pages; the rest lead back to the landing page at `home`. */
+const parityDocRoute = (path: (typeof PARITY_PATHS)[number], home: string) =>
+  isParityDoc(path) ? <LeaveFor url={PARITY_DOCS[path]} fallback={parityFallback} /> : <Navigate to={home} replace />;
+
+/** parity.pydigital.xyz: the Parity landing page at the root. */
+const ParitySite = () => (
+  <Routes>
+    <Route path="/" element={parityPage} />
+    {PARITY_PATHS.map((path) => (
+      <Route key={path} path={`/${path}`} element={parityDocRoute(path, '/')} />
+    ))}
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>
+);
 
 /** diggle.pydigital.xyz: the Diggle site at the root. Old /diggle paths fold into it. */
 const DiggleSite = () => (
@@ -117,6 +151,15 @@ const HubSite = () => (
       />
     ))}
 
+    {/* Explicit paths, like Vorta's: they outrank /:appId and
+        /:appId/privacy etc. below, which would give Parity the hub's
+        generic documents instead of its own. */}
+    <Route path="/parity" element={parityPage} />
+    {PARITY_PATHS.map((path) => (
+      <Route key={`/parity/${path}`} path={`/parity/${path}`} element={parityDocRoute(path, '/parity')} />
+    ))}
+    <Route path="/parity/*" element={<Navigate to="/parity" replace />} />
+
     <Route
       element={
         <Layout>
@@ -141,7 +184,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      {ON_DIGGLE_HOST ? <DiggleSite /> : <HubSite />}
+      {ON_DIGGLE_HOST ? <DiggleSite /> : ON_PARITY_HOST ? <ParitySite /> : <HubSite />}
     </BrowserRouter>
   );
 }

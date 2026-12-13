@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Served for every page on parity.pydigital.xyz, and for /parity(/*)
+         elsewhere (vercel.json). Wallets and link previews read this static
+         head, not what React sets later, so Parity's icon and title have to
+         be here from the first byte. -->
+    <link rel="icon" type="image/png" href="/parity-icon.png" />
+    <link rel="apple-touch-icon" href="/parity-icon.png" />
+    <link rel="canonical" href="https://parity.pydigital.xyz/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c131f" />
+    <title>Parity: the real price per share, across every issuer</title>
+    <meta name="description" content="The same stock is sold on Solana by several issuers, and one token isn't always one share. Parity prices each issuer's token per real share and marks the lowest. An Android app for Solana Mobile, built for the Seeker." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Parity" />
+    <meta property="og:title" content="Parity: the real price per share, across every issuer" />
+    <meta property="og:description" content="Compare tokenized stocks on Solana by their real price per share, and buy with one wallet approval. An Android app for Solana Mobile, built for the Seeker." />
+    <meta property="og:url" content="https://parity.pydigital.xyz/" />
+    <meta property="og:image" content="https://parity.pydigital.xyz/parity-icon.png" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
+    <meta property="og:image:alt" content="The Parity icon: a P whose bowl and an amber bar make an equals sign" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Parity: the real price per share, across every issuer" />
+    <meta name="twitter:description" content="Compare tokenized stocks on Solana by their real price per share, and buy with one wallet approval." />
+    <meta name="twitter:image" content="https://parity.pydigital.xyz/parity-icon.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

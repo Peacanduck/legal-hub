@@ -1,11 +1,11 @@
-import { apps, type AppData } from '../data/apps';
+import { apps, getAppById, type AppData } from '../data/apps';
 import { DIGGLE_ORIGIN, ON_HUB_HOST } from '../diggle/site';
 import type { GlyphName } from './art';
 
 // Copy and data for the Py Digital home page. Every claim it makes about a
 // product is one that product's own page, site or policy already makes
-// (src/vorta/content.ts, src/diggle/content.ts, src/policies/, and
-// solignition.xyz for Solignition). The studio page repeats those claims and
+// (src/vorta/content.ts, src/diggle/content.ts, src/parity/content.ts,
+// src/policies/, and solignition.xyz for Solignition). The studio page repeats those claims and
 // never adds to them, so change a number at its source first. The earlier
 // business systems, LiteScan and PestControl, are described from their own
 // source code (2015–17), and their clients stay unnamed.
@@ -29,8 +29,13 @@ const offsite = (id: string) => id === 'diggle' && ON_HUB_HOST;
 /** An app's own page: a router path, or an absolute URL on another origin. */
 const appHref = (id: string) => (offsite(id) ? `${DIGGLE_ORIGIN}/` : `/${id}`);
 
-/** One of an app's legal documents. */
-export const docHref = (id: string, doc: DocType) => (offsite(id) ? `${DIGGLE_ORIGIN}/${doc}` : `/${id}/${doc}`);
+/** One of an app's legal documents, or undefined for a type an app that
+ *  hosts its own documents doesn't publish (src/data/apps.ts). */
+export const docHref = (id: string, doc: DocType): string | undefined => {
+  const external = getAppById(id)?.externalDocs;
+  if (external) return external[doc];
+  return offsite(id) ? `${DIGGLE_ORIGIN}/${doc}` : `/${id}/${doc}`;
+};
 
 /** "Vorta: Orbital Arcade" is "Vorta" in a label. */
 export const shortName = (name: string) => name.split(':')[0];
@@ -133,6 +138,23 @@ const PRESENTATION: Record<string, (app: AppData) => Presentation> = {
     caption: 'An illustration of a risk check',
     accent: '#6ee7b7',
   }),
+  parity: (app) => ({
+    kind: 'Price comparison app',
+    platform: 'Solana Mobile · Android',
+    tagline: app.tagline,
+    summary:
+      'The same stock is sold on Solana by several issuers, and one token isn’t always one share. Parity gets a live quote from every issuer, divides by the shares each token really holds on-chain, and shows the real price per share.',
+    // src/parity/content.ts: the asset counts and the one-approval buy.
+    stats: [
+      { value: '786', label: 'tokenized stocks, ETFs and metals' },
+      { value: '251', label: 'with two or more issuers' },
+      { value: '1', label: 'wallet approval to buy' },
+    ],
+    links: [{ href: 'https://github.com/Peacanduck/parity', label: 'GitHub' }],
+    // No scene yet: the window shows the app's icon.
+    art: { logo: app.logo },
+    accent: '#c3cfdf',
+  }),
 };
 
 const plain = (app: AppData): Presentation => ({
@@ -177,7 +199,7 @@ const SOLIGNITION: Project = {
 };
 
 // What's out comes first, games and the rest taking turns.
-const ORDER = ['vorta', 'solignition', 'diggle', 'legitai'];
+const ORDER = ['vorta', 'solignition', 'diggle', 'parity', 'legitai'];
 const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
 const byOrder = <T extends { id: string }>(a: T, b: T) => rank(a.id) - rank(b.id);
 
@@ -268,7 +290,7 @@ export const PRACTICES: Practice[] = [
     title: 'Games and apps',
     body: 'Mobile games built around one idea, and apps that do one job well, from an orbital arcade game to an AI scam checker.',
     glyph: 'play',
-    projects: ['vorta', 'diggle', 'legitai'],
+    projects: ['vorta', 'diggle', 'parity', 'legitai'],
   },
   {
     title: 'Smart contracts and DeFi',
